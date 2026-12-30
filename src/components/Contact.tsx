@@ -100,7 +100,7 @@ export function Contact() {
                   <span className="text-sm text-white/85">Currently open to new opportunities</span>
                 </div>
                 <p className="mt-2 pl-6 text-sm text-mute">
-                  Based in {profile.location} &middot; open to remote roles worldwide.
+                  Based in {profile.location} &middot; open to remote roles and relocation worldwide.
                 </p>
               </div>
             </Reveal>

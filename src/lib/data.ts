@@ -11,8 +11,8 @@ export const profile = {
   tagline: "I build fast, polished web & mobile products.",
   location: "Lahore, Pakistan",
   email: "jahanzaibislam65@gmail.com",
-  phone: "+92 316 4344054",
-  phoneRaw: "+923164344054",
+  phone: "+92 324 4937676",
+  phoneRaw: "+923244937676",
   resume: "/Jahanzaib_Islam_Resume.pdf",
   available: true,
   summary:
