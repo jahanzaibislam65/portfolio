@@ -29,7 +29,7 @@ export const socials = [
 ];
 
 export const roles = [
-  "Software Engineer",
+  "Senior Software Engineer",
   "React & Next.js Developer",
   "React Native Developer",
   "Full-Stack Engineer",
