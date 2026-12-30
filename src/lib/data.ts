@@ -1,3 +1,9 @@
+/**
+ * Web3Forms access key for the contact form. Get one free at https://web3forms.com
+ * (it is emailed to the address that should receive messages). Safe to be public.
+ */
+export const web3formsKey: string = "4bd80090-fb03-4ed8-9a54-bfed3208be4a";
+
 export const profile = {
   name: "Jahanzaib Islam",
   firstName: "Jahanzaib",

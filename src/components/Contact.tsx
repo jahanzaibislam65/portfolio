@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Mail, MessageCircle, Phone, Send } from "lucide-react";
-import { profile } from "@/lib/data";
+import { profile, web3formsKey } from "@/lib/data";
 import { useSpotlight } from "@/lib/useSpotlight";
 import { MagneticButton } from "./MagneticButton";
 import { Reveal } from "./Reveal";
@@ -13,22 +13,39 @@ const fieldClass =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition-all duration-300 placeholder:text-mute/60 focus:border-accent/45 focus:bg-white/[0.05] focus:ring-2 focus:ring-accent/15";
 
 export function Contact() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const onMove = useSpotlight<HTMLDivElement>();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const name = String(data.get("name") ?? "");
-    const email = String(data.get("email") ?? "");
-    const message = String(data.get("message") ?? "");
+    if (status === "sending") return;
 
-    const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
-    const body = encodeURIComponent(`${message}\n\n--\n${name}\n${email}`);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+    // grab the form now: currentTarget is null once we've awaited
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    data.append("access_key", web3formsKey);
+    data.append("subject", `Portfolio enquiry from ${data.get("name")}`);
+    data.append("from_name", "Portfolio contact form");
 
-    setSent(true);
-    setTimeout(() => setSent(false), 5000);
+    setStatus("sending");
+    try {
+      if (!web3formsKey) throw new Error("web3formsKey is not set in src/lib/data.ts");
+
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: data,
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error(result.message ?? "Submission failed");
+
+      form.reset();
+      setStatus("sent");
+    } catch (err) {
+      // the typed message stays in the form so the visitor can retry
+      console.error("Contact form:", err);
+      setStatus("error");
+    }
   };
 
   const channels = [
@@ -96,6 +113,9 @@ export function Contact() {
               className="glass spotlight-card relative overflow-hidden rounded-3xl p-6 sm:p-8"
             >
               <form onSubmit={handleSubmit} className="relative z-10 space-y-4">
+                {/* honeypot: hidden from people, Web3Forms rejects bots that tick it */}
+                <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="name" className="mb-2 block text-xs uppercase tracking-[0.16em] text-mute">
@@ -133,24 +153,42 @@ export function Contact() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 pt-1">
-                  <MagneticButton type="submit" variant="primary">
+                  <MagneticButton type="submit" variant="primary" disabled={status === "sending"}>
                     <Send size={16} />
-                    Send message
+                    {status === "sending" ? "Sending..." : "Send message"}
                   </MagneticButton>
 
-                  <AnimatePresence>
-                    {sent && (
-                      <motion.span
-                        initial={{ opacity: 0, x: -12 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="inline-flex items-center gap-2 text-sm text-accent"
-                      >
-                        <Check size={15} />
-                        Opening your mail app...
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
+                  <div role="status">
+                    <AnimatePresence mode="wait">
+                      {status === "sent" && (
+                        <motion.span
+                          key="sent"
+                          initial={{ opacity: 0, x: -12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0 }}
+                          className="inline-flex items-center gap-2 text-sm text-accent"
+                        >
+                          <Check size={15} />
+                          Message sent. Thank you!
+                        </motion.span>
+                      )}
+                      {status === "error" && (
+                        <motion.span
+                          key="error"
+                          initial={{ opacity: 0, x: -12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0 }}
+                          className="text-sm text-red-300"
+                        >
+                          Couldn&rsquo;t send. Please try again or{" "}
+                          <a href={`mailto:${profile.email}`} className="underline underline-offset-4">
+                            email me directly
+                          </a>
+                          .
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
               </form>
             </div>

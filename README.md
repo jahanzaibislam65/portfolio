@@ -41,7 +41,7 @@ Every animation respects `prefers-reduced-motion`.
 
 1. **Social links** — `socials` in `src/lib/data.ts` currently point at `github.com` / `linkedin.com` roots. Swap in your real profile URLs.
 2. **`siteUrl`** in `src/app/layout.tsx` once the domain is live.
-3. **Contact form** — submitting opens the visitor's mail client via `mailto:`. To collect submissions server-side instead, swap `handleSubmit` in `src/components/Contact.tsx` for a POST to a route handler or a service like Resend/Formspree.
+3. **Contact form** — sends through [Web3Forms](https://web3forms.com). Set `web3formsKey` in `src/lib/data.ts` to your access key; until then the form shows an error with a link to email you.
 4. **Project screenshots** — the cards are text-only today; drop images in `public/` and render them with `next/image` if you want thumbnails.
 
 ## Deploying
